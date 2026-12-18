@@ -81,10 +81,21 @@ impl MDnsDiscovery {
                                     };
 
                                     // Parse the endpoint info
-                                    let (dt, dn) = match parse_mdns_endpoint_info(n.val_str()) {
+                                    let (dt, mut dn) = match parse_mdns_endpoint_info(n.val_str()) {
                                         Ok(r) => r,
                                         Err(_) => continue
                                     };
+                                    if dn.is_empty() {
+                                        let host = info
+                                            .get_hostname()
+                                            .trim_end_matches('.')
+                                            .trim_end_matches(".local");
+                                        dn = if host.is_empty() {
+                                            format!("{dt:?}")
+                                        } else {
+                                            host.to_string()
+                                        };
+                                    }
 
                                     let ip_port = format!("{ip}:{port}");
                                     let fullname = info.get_fullname().to_string();
